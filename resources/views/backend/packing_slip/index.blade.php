@@ -49,17 +49,20 @@
             return false;
         }
 
+        function selectedPackingSlipCheckboxes() {
+            return $('#packing-slip-table tbody :checkbox:checked').not(':disabled');
+        }
+
         function toggleCreateChallanButton() {
-            // console.log('hello ', $(':checkbox:checked').length);
-            if ($(':checkbox:checked').length > 1) {
+            if (selectedPackingSlipCheckboxes().length >= 1) {
                 $('#create-challan-btn').prop('disabled', false);
             } else {
                 $('#create-challan-btn').prop('disabled', true);
             }
         }
 
-        $(document).on('change', ':checkbox', function() {
-            toggleCreateChallanButton(); 
+        $(document).on('change', '#packing-slip-table :checkbox', function() {
+            toggleCreateChallanButton();
         });
 
         $(document).ready(function() {
@@ -74,12 +77,18 @@
 
         $(document).on('submit', '#challan-form', function(e) {
             packing_slip_id.length = 0;
-            $(':checkbox:checked').each(function(i) {
-                if(i){
-                    packing_slip_id[i-1] = $(this).closest('tr').data('id');
+            selectedPackingSlipCheckboxes().each(function() {
+                var id = $(this).closest('tr').data('id');
+                if (id) {
+                    packing_slip_id.push(id);
                 }
             });
-            $("input[name=packing_slip_id]").val(packing_slip_id.toString());
+            if (!packing_slip_id.length) {
+                e.preventDefault();
+                alert('Please select at least one packing slip to create a challan');
+                return false;
+            }
+            $("input[name=packing_slip_id]").val(packing_slip_id.join(','));
         });
 
         $('#packing-slip-table').DataTable( {

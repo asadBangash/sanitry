@@ -25,6 +25,9 @@
         } elseif ($general_setting->theme == 'dark.css') {
             $color = '#34495e';
             $color_rgba = 'rgba(52, 73, 94, 0.8)';
+        } else {
+            $color = '#733686';
+            $color_rgba = 'rgba(115, 54, 134, 0.8)';
         }
     @endphp
     <div class="row">

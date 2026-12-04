@@ -22,6 +22,8 @@ class SanitryDemoSeeder extends Seeder
             'site_title' => 'Sanitry',
             'company_name' => 'Sanitry Hygiene Supplies',
             'developed_by' => 'Sanitry',
+            'theme' => 'default.css',
+            'site_logo' => null,
         ]);
 
         if (Schema::hasTable('invoice_settings')) {

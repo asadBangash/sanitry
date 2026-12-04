@@ -17,13 +17,25 @@ return new class extends Migration
         $brand = 'Sanitry';
 
         if (Schema::hasTable('general_settings')) {
-            DB::table('general_settings')->where('site_title', 'SalePro POS SaaS')->update([
+            DB::table('general_settings')->whereIn('site_title', [
+                'SalePro POS SaaS',
+                'Pharmacy Management',
+                'Pharmacy',
+                'AY Electronics',
+            ])->update(['site_title' => $brand]);
+
+            DB::table('general_settings')->where('site_title', 'like', '%Pharmacy%')->update([
                 'site_title' => $brand,
             ]);
         }
 
         if (Schema::hasTable('invoice_settings')) {
-            DB::table('invoice_settings')->where('header_text', 'SalePro')->update([
+            DB::table('invoice_settings')->whereIn('header_text', [
+                'SalePro',
+                'Pharmacy Management',
+                'Pharmacy',
+                'AY Electronics',
+            ])->orWhere('header_text', 'like', '%Pharmacy%')->update([
                 'header_text' => $brand,
             ]);
         }

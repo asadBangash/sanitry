@@ -28,7 +28,7 @@
                         $transaction = App\Models\Sale::select('reference_no')->find($data->sale_id);
                     elseif($data->purchase_id)
                         $transaction = App\Models\Purchase::select('reference_no')->find($data->purchase_id);
-                    if(str_contains($data->reference_no, 'spr') || str_contains($data->reference_no, 'prr') || (str_contains($data->reference_no, 'mtr') && $data->to_account_id == $lims_account_data->id) ) {
+                    if(str_contains($data->reference_no, 'spr') || str_contains($data->reference_no, 'prr') || str_contains($data->reference_no, 'ir-') || (str_contains($data->reference_no, 'mtr') && isset($data->to_account_id) && $data->to_account_id == $lims_account_data->id) ) {
                         $balance += $data->amount;
                         $credit = $data->amount;
                         $debit = 0;
@@ -41,7 +41,7 @@
                 ?>
                 <tr>
                     <td>{{$key}}</td>
-                    <td data-sort="{{date('Y-m-d', strtotime($data->created_at->toDateString()))}}">{{date($general_setting->date_format, strtotime($data->created_at->toDateString()))}}</td>
+                    <td data-sort="{{ \Carbon\Carbon::parse($data->created_at)->format('Y-m-d') }}">{{ \Carbon\Carbon::parse($data->created_at)->format($general_setting->date_format) }}</td>
                     <td>{{$data->reference_no}}</td>
                     @if($transaction)
                         <td>{{$transaction->reference_no}}</td>

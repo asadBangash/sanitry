@@ -68,7 +68,7 @@ class TenantDatabaseSeeder extends Seeder
                     'password' => !empty(self::$tenantData) ? self::$tenantData['password'] : '$2y$10$DWAHTfjcvwCpOCXaJg11MOhsqns03uvlwiSUOQwkHL2YYrtrXPcL6',
                     'remember_token' => '6mN44MyRiQZfCi0QvFFIYAU9LXIUz9CdNIlrRS5Lg8wBoJmxVu8auzTP42ZW',
                     'phone' => !empty(self::$tenantData) ? self::$tenantData['phone'] : '12112',
-                    'company_name' => !empty(self::$tenantData) ? self::$tenantData['company_name'] : 'lioncoders',
+                    'company_name' => !empty(self::$tenantData) ? self::$tenantData['company_name'] : 'Sanitry',
                     'role_id' => 1,
                     'biller_id' => NULL,
                     'warehouse_id' => NULL,

@@ -188,10 +188,10 @@
   <nav class="side-navbar shrink d-print-none">
     <span class="brand-big">
       <a href="{{url('/dashboard') }}">
-      @if($general_setting->site_logo)
-      <img src="{{url('logo', $general_setting->site_logo)}}" width="115">
+      @if($general_setting->site_logo && file_exists(public_path('logo/'.$general_setting->site_logo)))
+      <img src="{{ url('logo', $general_setting->site_logo) }}" width="115" alt="{{ $general_setting->site_title }}">
       @else
-        <h1 class="d-inline">{{$general_setting->site_title}}</h1>
+        <h1 class="d-inline">{{ $general_setting->site_title }}</h1>
       @endif
       </a>
     </span>
@@ -1347,16 +1347,29 @@
       $("#supplier-due-report-form").submit();
     });
 
-    $(".account-statement-daterangepicker-field").daterangepicker({
-      callback: function(startDate, endDate, period) {
+    (function initAccountStatementDateRange() {
+      var $field = $(".account-statement-daterangepicker-field");
+      if (!$field.length) {
+        return;
+      }
+      var start = moment().startOf('month');
+      var end = moment();
+      var applyRange = function(startDate, endDate, $input) {
         var start_date = startDate.format('YYYY-MM-DD');
         var end_date = endDate.format('YYYY-MM-DD');
-        var title = start_date + ' To ' + end_date;
-        $(this).val(title);
+        $input.val(start_date + ' To ' + end_date);
         $('#account-statement-modal input[name="start_date"]').val(start_date);
         $('#account-statement-modal input[name="end_date"]').val(end_date);
-      }
-    });
+      };
+      $field.daterangepicker({
+        startDate: start,
+        endDate: end,
+        callback: function(startDate, endDate) {
+          applyRange(startDate, endDate, $(this));
+        }
+      });
+      applyRange(start, end, $field);
+    })();
 
     $('.date').datepicker({
       format: "dd-mm-yyyy",

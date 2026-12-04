@@ -136,19 +136,25 @@ class AccountsController extends Controller
 
     public function accountStatement(Request $request)
     {
-        $data = $request->all();
+        $data = $request->validate([
+            'account_id' => 'required|exists:accounts,id',
+            'type' => 'required|in:0,1,2',
+            'start_date' => 'required|date',
+            'end_date' => 'required|date|after_or_equal:start_date',
+        ]);
 
-        $lims_account_data = Account::find($data['account_id']);
-        $credit_list = new Collectiqon;
+        $lims_account_data = Account::findOrFail($data['account_id']);
+        $credit_list = new Collection;
         $debit_list = new Collection;
         $expense_list = new Collection;
+        $income_list = new Collection;
         $return_list = new Collection;
         $purchase_return_list = new Collection;
         $payroll_list = new Collection;
         $recieved_money_transfer_list = new Collection;
         $sent_money_transfer_list = new Collection;
 
-        if($data['type'] == '0' || $data['type'] == '2') {
+        if ($data['type'] == '0' || $data['type'] == '2') {
             $credit_list = Payment::whereNotNull('sale_id')
                             ->where('account_id', $data['account_id'])
                             ->whereDate('payment_at', '>=' , $data['start_date'])
@@ -166,8 +172,13 @@ class AccountsController extends Controller
                                     ->whereDate('created_at', '<=' , $data['end_date'])
                                     ->select('reference_no', 'grand_total as amount', 'created_at')
                                     ->get();
+            $income_list = Income::where('account_id', $data['account_id'])
+                            ->whereDate('created_at', '>=' , $data['start_date'])
+                            ->whereDate('created_at', '<=' , $data['end_date'])
+                            ->select('reference_no', 'amount', 'created_at')
+                            ->get();
         }
-        if($data['type'] == '0' || $data['type'] == '1') {
+        if ($data['type'] == '0' || $data['type'] == '1') {
             $debit_list = Payment::whereNotNull('purchase_id')
                             ->where('account_id', $data['account_id'])
                             ->whereDate('payment_at', '>=' , $data['start_date'])
@@ -175,11 +186,6 @@ class AccountsController extends Controller
                             ->select('payment_reference as reference_no', 'purchase_id', 'amount', 'payment_at as created_at')
                             ->get();
             $expense_list = Expense::where('account_id', $data['account_id'])
-                            ->whereDate('created_at', '>=' , $data['start_date'])
-                            ->whereDate('created_at', '<=' , $data['end_date'])
-                            ->select('reference_no', 'amount', 'created_at')
-                            ->get();
-            $income_list = Income::where('account_id', $data['account_id'])
                             ->whereDate('created_at', '>=' , $data['start_date'])
                             ->whereDate('created_at', '<=' , $data['end_date'])
                             ->select('reference_no', 'amount', 'created_at')

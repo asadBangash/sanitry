@@ -7,6 +7,7 @@ use App\Models\Income;
 use App\Models\Account;
 use App\Models\Warehouse;
 use App\Models\CashRegister;
+use App\Traits\ParsesFormDates;
 use App\Traits\StaffAccess;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
@@ -15,6 +16,7 @@ use DB;
 
 class IncomeController extends Controller
 {
+    use ParsesFormDates;
     use StaffAccess;
 
     public function index(Request $request)
@@ -32,8 +34,8 @@ class IncomeController extends Controller
                 $ending_date = $request->ending_date;
             }
             else {
-                $starting_date = date('Y-m-01', strtotime('-1 year', strtotime(date('Y-m-d'))));
-                $ending_date = date("Y-m-d");
+                $starting_date = date('Y-m-01');
+                $ending_date = date('Y-m-d');
             }
 
             if($request->input('warehouse_id'))
@@ -134,8 +136,8 @@ class IncomeController extends Controller
                 $nestedData['key'] = $key;
                 $nestedData['date'] = date(config('date_format'), strtotime($income->created_at->toDateString()));
                 $nestedData['reference_no'] = $income->reference_no;
-                $nestedData['warehouse'] = $income->warehouse->name;
-                $nestedData['incomeCategory'] = $income->incomeCategory->name;
+                $nestedData['warehouse'] = $income->warehouse->name ?? '';
+                $nestedData['incomeCategory'] = $income->incomeCategory->name ?? '';
                 $nestedData['amount'] = number_format($income->amount, config('decimal'));
                 $nestedData['note'] = $income->note;
                 $nestedData['options'] = '<div class="btn-group">
@@ -176,10 +178,7 @@ class IncomeController extends Controller
     public function store(Request $request)
     {
         $data = $request->all();
-        if(isset($data['created_at']))
-            $data['created_at'] = date("Y-m-d H:i:s", strtotime($data['created_at']));
-        else
-            $data['created_at'] = date("Y-m-d H:i:s");
+        $data['created_at'] = $this->parseFormDate($data['created_at'] ?? null);
         $data['reference_no'] = 'ir-' . date("Ymd") . '-'. date("his");
         $data['user_id'] = Auth::id();
         $cash_register_data = CashRegister::where([
@@ -214,7 +213,7 @@ class IncomeController extends Controller
     {
         $data = $request->all();
         $lims_income_data = Income::find($data['income_id']);
-        $data['created_at'] = date("Y-m-d H:i:s", strtotime($data['created_at']));
+        $data['created_at'] = $this->parseFormDate($data['created_at'] ?? null);
         $lims_income_data->update($data);
         return redirect('incomes')->with('message', __('db.Data updated successfully'));
     }
